@@ -1,0 +1,18 @@
+{
+  "name": "hongguo-web",
+  "version": "1.0.0",
+  "description": "红果短剧播放与下载",
+  "license": "GPL-3.0",
+  "scripts": {
+    "start": "npm run web",
+    "web": "node scripts/start-web.cjs",
+    "test": "node --test server/*.test.cjs"
+  },
+  "dependencies": {
+    "axios": "1.20.0",
+    "openhongguo": "0.4.1"
+  },
+  "engines": {
+    "node": ">=22.12"
+  }
+}

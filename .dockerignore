@@ -1,0 +1,13 @@
+**
+!Dockerfile
+!Dockerfile.cn
+!package.json
+!package-lock.json
+!server/
+!server/**
+!src/
+!src/native/
+!src/native/**
+!scripts/
+!scripts/start-web.cjs
+server/**/*.test.cjs

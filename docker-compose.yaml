@@ -1,0 +1,10 @@
+services:
+  hongguo-web:
+    image: hongguo-web:latest
+    container_name: hongguo-web
+    ports:
+      - "4173:4173"
+    volumes:
+      - ./docker-data/web-data:/data
+      - ./docker-data/web-downloads:/downloads
+    restart: always

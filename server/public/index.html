@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="referrer" content="no-referrer">
+  <title>红果短剧 · Web 影院</title>
+  <link rel="icon" type="image/svg+xml" href="/logo.svg">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <div id="app">
+    <header class="site-header" id="site-header">
+      <div class="header-inner">
+        <a class="brand" href="#discover" data-nav="discover" aria-label="红果短剧首页">
+          <img class="brand-mark" src="/logo.svg" alt="" aria-hidden="true">
+          <span class="brand-name">红果短剧<small>WEB CINEMA</small></span>
+        </a>
+        <nav class="main-nav" aria-label="主导航">
+          <button type="button" data-nav="discover" class="is-active">发现</button>
+          <button type="button" data-nav="search">搜索下载</button>
+          <button type="button" data-nav="player">在线播放</button>
+          <button type="button" data-nav="library">我的追剧</button>
+          <button type="button" data-nav="tasks">下载管理 <span id="nav-task-count" class="nav-count">0</span></button>
+        </nav>
+        <form id="header-search" class="header-search" role="search">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.6-3.6"></path></svg>
+          <input id="header-query" type="search" maxlength="100" placeholder="搜索短剧、演员、关键词" aria-label="搜索短剧">
+          <button type="submit" aria-label="提交搜索">搜索</button>
+        </form>
+        <div class="header-actions">
+          <button type="button" class="icon-btn" id="settings-btn" title="设置" aria-label="设置">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-2.8 2.8-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6V21h-4v-.1a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1L4.2 17l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.6-1H3v-4h.1a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9L4.2 7 7 4.2l.1.1a1.7 1.7 0 0 0 1.9.3 1.7 1.7 0 0 0 1-1.6V3h4v.1a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1L19.8 7l-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.6 1H21v4h-.1a1.7 1.7 0 0 0-1.5 1Z"></path></svg>
+          </button>
+          <button type="button" class="connection-pill" id="connection-pill" title="连接状态"><i></i><span>已连接</span></button>
+          <a class="github-link" href="https://github.com/HEEKDragonOne/hongguo-web" target="_blank" rel="noopener noreferrer" title="在 GitHub 查看源码" aria-label="在 GitHub 查看源码">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5C5.37.5 0 5.87 0 12.5c0 5.3 3.44 9.8 8.2 11.39.6.11.82-.26.82-.58v-2.23c-3.34.73-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.09-.75.08-.73.08-.73 1.21.08 1.84 1.24 1.84 1.24 1.07 1.84 2.81 1.31 3.5 1 .11-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.3-.54-1.53.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.65.25 2.88.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.61-2.81 5.63-5.49 5.93.43.37.81 1.1.81 2.22v3.29c0 .32.22.7.83.58A12 12 0 0 0 24 12.5C24 5.87 18.63.5 12 .5Z"></path></svg>
+            <span>GitHub</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <section id="view-discover" class="view" aria-labelledby="discover-title">
+        <h1 id="discover-title" class="sr-only">发现短剧</h1>
+        <div class="hero" id="hero">
+          <div class="hero-track" id="hero-track"></div>
+          <div class="hero-shade" aria-hidden="true"></div>
+          <div class="hero-content">
+            <p class="eyebrow">今日精选 · 红果短剧</p>
+            <h2 id="hero-title">好戏正在发生</h2>
+            <p id="hero-desc">搜索、播放、下载、追剧，一站式看完每一部心动短剧。</p>
+            <div class="hero-actions">
+              <button type="button" class="btn btn-primary" id="hero-play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l12 7-12 7z"></path></svg>立即播放</button>
+              <button type="button" class="btn btn-ghost" id="hero-detail">查看详情</button>
+            </div>
+          </div>
+          <div class="hero-dots" id="hero-dots" role="tablist" aria-label="精选轮播"></div>
+        </div>
+
+        <section class="section" aria-labelledby="hot-title">
+          <div class="section-head"><div><h2 class="section-title" id="hot-title">正在热播</h2><p>大家都在追的高热度短剧</p></div><button type="button" class="section-link" data-rank-jump="hot-drama">查看榜单 <span>→</span></button></div>
+          <div class="rail-wrap">
+            <button type="button" class="rail-nav rail-prev" id="hot-prev" aria-label="向左滑动">‹</button>
+            <div class="rail" id="hot-rail"></div>
+            <button type="button" class="rail-nav rail-next" id="hot-next" aria-label="向右滑动">›</button>
+          </div>
+        </section>
+
+        <section class="section" aria-labelledby="rank-title">
+          <div class="section-head"><div><h2 class="section-title" id="rank-title">热播榜单</h2><p>实时热度，追剧不迷路</p></div>
+            <div class="tabs" id="rank-tabs" role="tablist"></div>
+          </div>
+          <div class="rank-board" id="rank-board"></div>
+        </section>
+
+        <section class="section" aria-labelledby="new-title">
+          <div class="section-head"><div><h2 class="section-title" id="new-title">新剧上线</h2><p>最新上架，抢先看</p></div><button type="button" class="section-link" id="refresh-new">换一批 <span>↻</span></button></div>
+          <div class="drama-grid" id="new-grid"></div>
+        </section>
+      </section>
+
+      <section id="view-search" class="view" hidden aria-labelledby="search-title">
+        <div class="page-head"><div><p class="eyebrow">SEARCH & DOWNLOAD</p><h1 class="page-title" id="search-title">搜索与下载</h1><p>输入剧名或关键词，找到后选集下载。</p></div></div>
+        <form id="search-form" class="big-search">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.6-3.6"></path></svg>
+          <input id="search-query" type="search" maxlength="100" placeholder="输入剧名或关键词" aria-label="搜索剧名" required>
+          <button type="submit" class="btn btn-primary">搜索</button>
+        </form>
+        <div class="search-layout">
+          <section class="panel results-panel" aria-labelledby="results-title">
+            <div class="panel-head"><h2 id="results-title">搜索结果</h2><span id="result-count" class="muted"></span></div>
+            <div id="search-status" class="empty-state">输入剧名开始搜索。</div>
+            <div id="search-results" class="result-list"></div>
+            <div class="pager"><button type="button" id="prev-page" class="btn btn-quiet" hidden>上一页</button><span id="page-label" class="muted"></span><button type="button" id="next-page" class="btn btn-quiet" hidden>下一页</button></div>
+          </section>
+          <section class="panel detail-panel" id="detail-panel" aria-labelledby="detail-title">
+            <div class="empty-state" id="detail-empty"><h2>选择一部短剧</h2><p>查看分集、在线播放或批量下载。</p></div>
+            <div id="detail-content" hidden>
+              <div class="detail-head">
+                <div class="poster tone-1" id="detail-poster"><span class="poster-art" data-glyph="剧" aria-hidden="true"></span></div>
+                <div class="detail-meta"><p class="eyebrow">红果短剧</p><h2 id="detail-title"></h2><p id="detail-info" class="muted"></p><p id="detail-intro" class="detail-intro"></p>
+                  <div class="detail-actions"><button type="button" class="btn btn-primary" id="detail-play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l12 7-12 7z"></path></svg>播放本剧</button><button type="button" class="btn btn-ghost" id="detail-favorite">＋ 追剧</button></div>
+                </div>
+              </div>
+              <div class="episode-toolbar"><h3>选择分集</h3><div><button type="button" class="btn btn-quiet" id="select-all">全选</button><button type="button" class="btn btn-quiet" id="clear-selection">清空</button><span id="selection-count" class="muted">已选 0 集</span></div></div>
+              <div id="episodes" class="episode-grid" role="group" aria-label="分集列表"></div>
+              <div class="download-bar"><label for="download-quality">下载画质</label><select id="download-quality" class="select"><option value="auto">自动</option><option value="720p">720P</option><option value="1080p">1080P</option></select><button type="button" class="btn btn-primary" id="download-selected" disabled>下载选中分集</button></div>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <section id="view-player" class="view" hidden aria-labelledby="player-title">
+        <h1 id="player-title" class="sr-only">在线播放</h1>
+        <div class="watch-layout">
+          <div class="watch-main">
+            <div class="player-shell" id="player-shell">
+              <div class="player-bg" id="player-bg" data-glyph="剧" aria-hidden="true"></div>
+              <div class="player-frame" id="player-frame">
+                <video id="video" playsinline preload="metadata"></video>
+                <div class="danmaku-layer" id="danmaku-layer" aria-hidden="true"></div>
+                <div class="player-loading" id="player-loading" hidden><div class="spinner"></div><span id="player-loading-text">正在准备片源…</span></div>
+                <button type="button" class="center-play" id="center-play" aria-label="播放"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l12 7-12 7z"></path></svg></button>
+                <div class="player-controls" id="player-controls">
+                  <button type="button" id="play-toggle" aria-label="播放或暂停"><svg class="ico-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l12 7-12 7z"></path></svg><svg class="ico-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM14 5h4v14h-4z"></path></svg></button>
+                  <span id="play-time" class="time">00:00</span>
+                  <input type="range" id="seek" min="0" max="100" value="0" aria-label="播放进度">
+                  <span id="play-duration" class="time">00:00</span>
+                  <button type="button" id="danmaku-toggle" aria-label="切换弹幕" title="弹幕">弹</button>
+                  <button type="button" id="autoplay-toggle" aria-label="切换自动连播" title="自动连播">连播</button>
+                  <select id="speed" class="select select-small" aria-label="播放速度"><option value="0.75">0.75x</option><option value="1" selected>1.0x</option><option value="1.25">1.25x</option><option value="1.5">1.5x</option><option value="2">2.0x</option></select>
+                  <button type="button" id="fullscreen" aria-label="全屏"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"></path></svg></button>
+                </div>
+              </div>
+            </div>
+            <div class="panel player-info">
+              <div><p class="eyebrow" id="player-source">在线播放</p><h2 id="player-title-text">选择一集开始观看</h2><p id="player-episode" class="muted"></p></div>
+              <div class="detail-actions"><button type="button" class="btn btn-ghost" id="player-favorite">＋ 追剧</button><button type="button" class="btn btn-ghost" id="player-download">下载本集</button></div>
+            </div>
+            <section class="panel" aria-labelledby="episode-list-title"><div class="panel-head"><h2 id="episode-list-title">完整合集</h2><span id="episode-list-total" class="muted"></span></div><div id="player-episodes" class="episode-grid compact"></div></section>
+          </div>
+          <aside class="watch-side">
+            <section class="panel" aria-labelledby="comments-title"><div class="panel-head"><h2 id="comments-title">本集评论</h2><span class="muted">官网公开部分</span></div><div id="comment-list" class="comment-list"><p class="empty-state">播放后显示本集评论。</p></div></section>
+            <section class="panel" aria-labelledby="danmaku-title"><div class="panel-head"><h2 id="danmaku-title">弹幕</h2><span id="danmaku-count" class="muted"></span></div><div id="danmaku-status" class="hint">开始播放后自动加载官方弹幕。</div></section>
+          </aside>
+        </div>
+      </section>
+
+      <section id="view-library" class="view" hidden aria-labelledby="library-title">
+        <div class="page-head"><div><p class="eyebrow">MY COLLECTION</p><h1 class="page-title" id="library-title">我的追剧</h1><p>剧库、收藏与观看记录保存在当前浏览器。</p></div></div>
+        <div class="tabs library-tabs" id="library-tabs" role="tablist"><button type="button" data-library="library" class="is-active">我的剧库</button><button type="button" data-library="favorites">我的收藏</button><button type="button" data-library="history">观看记录</button></div>
+        <div id="library-content" class="drama-grid library-grid"></div>
+        <div id="library-empty" class="empty-state" hidden>还没有内容，去发现页添加吧。</div>
+      </section>
+
+      <section id="view-tasks" class="view" hidden aria-labelledby="tasks-title">
+        <div class="page-head"><div><p class="eyebrow">DOWNLOAD CENTER</p><h1 class="page-title" id="tasks-title">下载管理</h1><p>任务记录与已下载的视频会保留，可在列表中按需删除对应记录和文件。</p></div></div>
+        <div class="task-toolbar">
+          <div class="tabs" id="task-tabs" role="tablist"><button type="button" data-task-filter="all" class="is-active">全部</button><button type="button" data-task-filter="active">进行中</button><button type="button" data-task-filter="completed">已完成</button><button type="button" data-task-filter="failed">需要处理</button></div>
+          <div class="task-toolbar-actions"><button type="button" class="btn btn-ghost" id="select-all-tasks">全选</button><button type="button" class="btn btn-primary" id="merge-selected" disabled>合并导出（0）</button><button type="button" class="btn btn-quiet btn-delete" id="delete-selected-tasks" disabled>删除所选</button></div>
+        </div>
+        <div id="tasks-list" class="task-list"></div>
+        <div id="tasks-empty" class="empty-state" hidden>暂无下载任务。</div>
+      </section>
+
+      <section id="view-settings" class="view" hidden aria-labelledby="settings-title">
+        <div class="page-head"><div><p class="eyebrow">SETTINGS</p><h1 class="page-title" id="settings-title">设置</h1><p>偏好设置保存在当前浏览器。</p></div></div>
+        <div class="settings-grid">
+          <section class="panel"><h2>播放与下载</h2>
+            <label class="field"><span>默认下载画质</span><select id="setting-quality" class="select"><option value="auto">自动</option><option value="720p">720P</option><option value="1080p">1080P</option></select></label>
+            <label class="switch-row"><span>自动播放下一集<small>当前集结束后继续播放</small></span><input type="checkbox" id="setting-autoplay"><i></i></label>
+            <label class="switch-row"><span>显示弹幕<small>播放时叠加官方弹幕</small></span><input type="checkbox" id="setting-danmaku" checked><i></i></label>
+            <button type="button" class="btn btn-quiet" id="clear-local">清除本地记录</button>
+          </section>
+          <section class="panel"><h2>关于 Web 版</h2>
+            <p>本版本复用现有服务端接口与官方数据源，保留搜索、分类、播放、下载、任务管理、追剧与观看记录等能力。</p>
+            <p class="hint">服务端版本：<span id="server-version">—</span> · 下载目录：<span id="server-root">—</span></p>
+          </section>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer"><span>红果短剧 · Web Cinema</span><span>搜索 · 播放 · 下载 · 追剧</span><a class="footer-link" href="https://github.com/HEEKDragonOne/hongguo-web" target="_blank" rel="noopener noreferrer">GitHub</a></footer>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
