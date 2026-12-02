@@ -66,6 +66,7 @@ docker build -f Dockerfile.cn -t hongguo-web:latest .
 ```
 
 ```bash
+# docker-compose up -d
 docker run -d \
   --name hongguo-web \
   --restart=always \
