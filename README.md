@@ -62,10 +62,6 @@ npm run web
 ## 🐳 部署
 
 ```bash
-docker build -f Dockerfile.cn -t hongguo-web:latest .
-```
-
-```bash
 # docker-compose up -d
 docker run -d \
   --name hongguo-web \
@@ -73,7 +69,7 @@ docker run -d \
   -p 4173:4173 \
   -v ./docker-data/web-data:/data \
   -v ./docker-data/web-downloads:/downloads \
-  hongguo-web:latest
+  theloong/hongguo-web:1.0
 ```
 
 访问 `http://服务器IP:4173`
