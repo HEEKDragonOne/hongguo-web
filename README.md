@@ -62,6 +62,10 @@ npm run web
 ## 🐳 部署
 
 ```bash
+docker build -f Dockerfile.cn -t hongguo-web:latest .
+```
+
+```bash
 docker run -d \
   --name hongguo-web \
   --restart=always \
