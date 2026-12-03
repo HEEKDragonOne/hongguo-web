@@ -297,8 +297,14 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
 .recommend-meta small { color: var(--muted); font-size: 11px; }
 
 /* library & tasks */
-.library-tabs { margin-bottom: 20px; }
+.library-tabs { margin-bottom: 0; }
 .library-grid { min-height: 240px; }
+.library-card { position: relative; }
+.library-card .drama-card { display: block; width: 100%; }
+.library-check { position: absolute; z-index: 5; left: 8px; top: 8px; padding: 4px 6px; border-radius: 8px; background: rgba(10,10,16,.66); backdrop-filter: blur(6px); opacity: 0; visibility: hidden; transition: opacity .16s ease, visibility .16s ease; }
+.library-card:hover .library-check, .library-card:focus-within .library-check, .library-card.is-selected .library-check { opacity: 1; visibility: visible; }
+@media (hover: none) { .library-check { opacity: 1; visibility: visible; } }
+.library-card.is-selected .poster { outline: 2px solid var(--brand); outline-offset: 2px; border-radius: 16px; }
 .task-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 18px; flex-wrap: wrap; }
 .task-toolbar-actions { display: flex; align-items: center; gap: 10px; }
 .task-check { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }

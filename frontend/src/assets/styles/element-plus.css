@@ -121,6 +121,9 @@ html.dark {
 .switch-row .el-switch { flex: none; margin-left: auto; }
 .task-check .el-checkbox { height: auto; }
 .task-check .el-checkbox__label { padding-left: 4px; }
+.library-check.el-checkbox { height: auto; margin: 0; }
+.library-check .el-checkbox__label { display: none; }
+.library-check .el-checkbox__inner { background-color: rgba(255,255,255,.12); border-color: rgba(255,255,255,.5); }
 .drama-card .el-progress { margin-top: 10px; }
 .task-item .el-progress { margin-top: 10px; }
 .task-item .el-progress-bar__outer { background: rgba(255,255,255,.08); }
