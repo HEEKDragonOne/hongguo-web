@@ -25,8 +25,8 @@
 ## 📑 目录
 
 - [🖼️ 效果展示](#preview)
+- [🐳 快速部署](#deploy)
 - [🚀 本地启动](#quickstart)
-- [🐳 部署](#deploy)
 
 ---
 
@@ -41,6 +41,22 @@
 搜索与详情
 
 ![搜索与详情效果](docs/images/search.png)
+
+<a id="deploy"></a>
+
+## 🐳 快速部署
+
+```bash
+docker run -d \
+  --name hongguo-web \
+  --restart=always \
+  -p 4173:4173 \
+  -v ./docker-data/web-data:/data \
+  -v ./docker-data/web-downloads:/downloads \
+  theloong/hongguo-web:1.0
+```
+
+访问 `http://服务器IP:4173`
 
 <a id="quickstart"></a>
 
@@ -78,21 +94,9 @@ docker build -f Dockerfile.cn -t hongguo-web:latest .
 
 启动容器后，直接访问 `http://服务器IP:4173`
 
-<a id="deploy"></a>
 
-## 🐳 快速部署
 
-```bash
-docker run -d \
-  --name hongguo-web \
-  --restart=always \
-  -p 4173:4173 \
-  -v ./docker-data/web-data:/data \
-  -v ./docker-data/web-downloads:/downloads \
-  theloong/hongguo-web:1.0
-```
 
-访问 `http://服务器IP:4173`
 
 ---
 
