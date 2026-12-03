@@ -53,7 +53,7 @@ docker run -d \
   -p 4173:4173 \
   -v ./docker-data/web-data:/data \
   -v ./docker-data/web-downloads:/downloads \
-  theloong/hongguo-web:1.0
+  theloong/hongguo-web:2.0
 ```
 
 访问 `http://服务器IP:4173`

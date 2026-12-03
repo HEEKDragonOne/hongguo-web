@@ -1,6 +1,6 @@
 services:
   hongguo-web:
-    image: theloong/hongguo-web:1.0
+    image: theloong/hongguo-web:2.0
     container_name: hongguo-web
     ports:
       - "4173:4173"
