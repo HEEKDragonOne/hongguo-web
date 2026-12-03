@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="红果短剧 Web Cinema">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ff7a59"/>
+      <stop offset="100%" stop-color="#e60012"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="120" height="120" rx="30" fill="url(#bg)"/>
+  <path d="M46 36 L94 64 L46 92 Z" fill="#ffffff"/>
+  <path d="M96 28 C88 18 76 18 70 28 C80 28 89 32 96 40 Z" fill="#8ce99a"/>
+</svg>

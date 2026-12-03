@@ -46,23 +46,43 @@
 
 ## 🚀 本地启动
 
-需要 Node.js 22.12+。
-
 ```bash
 git clone https://github.com/HEEKDragonOne/hongguo-web.git
 cd hongguo-web
-npm install
-npm run web
+npm install # 安装node依赖
+cd frontend
+npm install # 安装前端依赖
+
+# 启动，在hongguo-web目录下执行
+npm run web # 启动node服务
+npm run frontend:build # 构建产物,构建产物输出到 `server/public`
 ```
 
-访问 `http://localhost:4173`，直接进入首页。
+访问`http://localhost:4173` 直接进入首页
+
+如需要只查看前端效果，执行命令：
+
+```bash
+npm run frontend:dev
+```
+
+访问`http://localhost:5173` 直接进入首页（端口不一样）
+
+### 发布
+
+前端构建完毕后，直接执行命令打包镜像：
+
+```bash
+docker build -f Dockerfile.cn -t hongguo-web:latest .
+```
+
+启动容器后，直接访问 `http://服务器IP:4173`
 
 <a id="deploy"></a>
 
-## 🐳 部署
+## 🐳 快速部署
 
 ```bash
-# docker-compose up -d
 docker run -d \
   --name hongguo-web \
   --restart=always \

@@ -1,0 +1,25 @@
+<script setup>
+import { useAppStore } from '@stores/app';
+import { useUiStore } from '@stores/ui';
+
+const app = useAppStore();
+const ui = useUiStore();
+</script>
+
+<template>
+  <section id="view-settings" class="view" :hidden="ui.view !== 'settings'" aria-labelledby="settings-title">
+    <div class="page-head"><div><p class="eyebrow">SETTINGS</p><h1 class="page-title" id="settings-title">设置</h1><p>偏好设置保存在当前浏览器。</p></div></div>
+    <div class="settings-grid">
+      <section class="panel"><h2>播放与下载</h2>
+        <label class="field"><span>默认下载画质</span><select id="setting-quality" v-model="app.settings.quality" class="select" @change="app.saveSettings"><option value="auto">自动</option><option value="720p">720P</option><option value="1080p">1080P</option></select></label>
+        <label class="switch-row"><span>自动播放下一集<small>当前集结束后继续播放</small></span><input id="setting-autoplay" v-model="app.settings.autoplay" type="checkbox" @change="app.saveSettings"><i></i></label>
+        <label class="switch-row"><span>显示弹幕<small>播放时叠加官方弹幕</small></span><input id="setting-danmaku" v-model="app.settings.danmaku" type="checkbox" @change="app.saveSettings"><i></i></label>
+        <button id="clear-local" type="button" class="btn btn-quiet" @click="app.clearLocal">清除本地记录</button>
+      </section>
+      <section class="panel"><h2>关于 Web 版</h2>
+        <p>本版本复用现有服务端接口与官方数据源，保留搜索、分类、播放、下载、任务管理、追剧与观看记录等能力。</p>
+        <p class="hint">服务端版本：<span id="server-version">{{ app.serverInfo?.version || '—' }}</span> · 下载目录：<span id="server-root">{{ app.serverInfo?.downloadRoot || '—' }}</span></p>
+      </section>
+    </div>
+  </section>
+</template>

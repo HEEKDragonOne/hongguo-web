@@ -1,0 +1,10 @@
+node_modules/
+dist/
+*.log
+.DS_Store
+
+# 本地环境覆盖文件仍可忽略，但项目约定的环境变量模板需要提交
+.env.local
+.env.*.local
+!.env.development
+!.env.production

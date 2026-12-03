@@ -6,6 +6,8 @@
   "scripts": {
     "start": "npm run web",
     "web": "node scripts/start-web.cjs",
+    "frontend:build": "npm --prefix frontend run build",
+    "frontend:dev": "npm --prefix frontend run dev",
     "test": "node --test server/*.test.cjs"
   },
   "dependencies": {
