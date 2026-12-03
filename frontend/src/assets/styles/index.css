@@ -282,7 +282,19 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
 .comment { padding: 12px; border-radius: 12px; background: rgba(255,255,255,.035); }
 .comment strong { display: block; margin-bottom: 4px; font-size: 12px; }
 .comment p { margin: 0; color: var(--text-2); font-size: 12px; }
+.detail-comments { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
+.detail-comments h3 { margin: 0; font-size: 14px; }
+.detail-comments .comment-list { max-height: 260px; margin-top: 12px; }
 .watch-side { display: grid; gap: 18px; }
+.recommend-list { display: grid; gap: 10px; max-height: 620px; padding-right: 4px; overflow-y: auto; }
+.recommend-item { display: grid; grid-template-columns: 76px 1fr; gap: 12px; align-items: center; width: 100%; padding: 8px; border: 1px solid var(--line); border-radius: 14px; background: rgba(255,255,255,.025); text-align: left; transition: .2s; }
+.recommend-item:hover { border-color: rgba(255,77,109,.4); background: rgba(255,77,109,.08); transform: translateX(3px); }
+.recommend-item .poster { width: 76px; border-radius: 10px; }
+.recommend-item .poster-play { display: none; }
+.recommend-item .badge { padding: 2px 5px; font-size: 9px; }
+.recommend-meta { min-width: 0; }
+.recommend-meta strong { display: block; margin-bottom: 6px; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.recommend-meta small { color: var(--muted); font-size: 11px; }
 
 /* library & tasks */
 .library-tabs { margin-bottom: 20px; }

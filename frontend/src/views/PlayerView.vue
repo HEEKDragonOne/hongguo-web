@@ -41,32 +41,47 @@
         </section>
       </div>
       <aside class="watch-side">
-        <section class="panel" aria-labelledby="comments-title"><div class="panel-head"><h2 id="comments-title">本集评论</h2><span class="muted">官网公开部分</span></div>
-          <div id="comment-list" class="comment-list">
-            <p v-if="!player.comments.length" class="empty-state">{{ player.commentStatus }}</p>
-            <div v-for="(item, index) in player.comments" :key="index" class="comment"><strong>红果用户</strong><p>{{ item.content }}</p></div>
+        <section class="panel" aria-labelledby="danmaku-title"><div class="panel-head"><h2 id="danmaku-title">弹幕</h2><span id="danmaku-count" class="muted">{{ player.danmakuCount }}</span></div><div id="danmaku-status" class="hint">{{ player.danmakuStatus }}</div></section>
+        <section class="panel" aria-labelledby="recommend-title"><div class="panel-head"><h2 id="recommend-title">相关推荐</h2><span class="muted">{{ recommendations.items.length ? '同系列优先' : '' }}</span></div>
+          <div class="recommend-list">
+            <button v-for="item in recommendations.items" :key="item.series_id" type="button" class="recommend-item" :title="item.series_title" @click="player.openPlayer(item.series_id)">
+              <Poster :item="item" :badge="item.heat || ''" :show-count="false" />
+              <span class="recommend-meta"><strong>{{ item.series_title }}</strong><small>{{ app.cardMeta(item) }}</small></span>
+            </button>
+            <p v-if="!recommendations.items.length && !recommendations.loading" class="empty-state">{{ recommendations.status || '暂无相关推荐' }}</p>
+            <p v-if="recommendations.loading" class="empty-state">正在加载相关推荐…</p>
           </div>
         </section>
-        <section class="panel" aria-labelledby="danmaku-title"><div class="panel-head"><h2 id="danmaku-title">弹幕</h2><span id="danmaku-count" class="muted">{{ player.danmakuCount }}</span></div><div id="danmaku-status" class="hint">{{ player.danmakuStatus }}</div></section>
       </aside>
     </div>
   </section>
 </template>
 
 <script setup>
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { storeToRefs } from 'pinia';
+import Poster from '@components/Poster.vue';
 import { useAppStore } from '@stores/app';
 import { useLibraryStore } from '@stores/library';
 import { usePlayerStore } from '@stores/player';
+import { useRecommendationsStore } from '@stores/recommendations';
 import { useUiStore } from '@stores/ui';
 
 const app = useAppStore();
 const library = useLibraryStore();
 const player = usePlayerStore();
+const recommendations = useRecommendationsStore();
 const ui = useUiStore();
 const { videoRef, playerFrame } = storeToRefs(player);
 const speed = ref('1');
 
 const playerFavoriteLabel = computed(() => (library.isFavorite(player.seriesId) ? '✓ 已追剧' : '＋ 追剧'));
+
+watch(
+  () => player.seriesId,
+  id => {
+    if (id) recommendations.loadFor(id, player.detail?.series_title || player.title);
+  },
+  { immediate: true },
+);
 </script>

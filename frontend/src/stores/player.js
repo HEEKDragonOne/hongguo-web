@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia';
 import { computed, ref } from 'vue';
 import { getSeries } from '@api/catalog';
-import { getComments, getDanmaku, getPlayInfo } from '@api/playback';
+import { getDanmaku, getPlayInfo } from '@api/playback';
 import { submitDownload } from '@api/download';
 import { navigate, writeRoute } from '@composables/useNavigation';
 import { fmtTime } from '@utils/format';
@@ -27,8 +27,6 @@ export const usePlayerStore = defineStore('player', () => {
   const source = ref('在线播放');
   const title = ref('选择一集开始观看');
   const episodeLabel = ref('');
-  const comments = ref([]);
-  const commentStatus = ref('播放后显示本集评论。');
   const danmakuStatus = ref('开始播放后自动加载官方弹幕。');
   const danmakuCount = ref('');
 
@@ -73,12 +71,9 @@ export const usePlayerStore = defineStore('player', () => {
     title.value = value.series_title;
     episodeLabel.value = `第 ${episode.vid_index} 集 · ${episode.title || ''}`;
     source.value = '在线播放';
-    comments.value = [];
-    commentStatus.value = '播放后显示本集评论。';
     library.saveHistory(value, episode);
     await loadPlayback();
     loadDanmaku();
-    loadComments();
   }
 
   async function loadPlayback() {
@@ -119,20 +114,6 @@ export const usePlayerStore = defineStore('player', () => {
       })
       .catch(error => {
         danmakuStatus.value = `弹幕暂不可用：${error.message}`;
-      });
-  }
-
-  function loadComments() {
-    comments.value = [];
-    commentStatus.value = '正在加载评论…';
-    getComments({ seriesId: seriesId.value, episodeId: vid.value })
-      .then(data => {
-        const items = (data.items || []).filter(item => item && item.content);
-        comments.value = items;
-        if (!items.length) commentStatus.value = '本集暂无公开评论';
-      })
-      .catch(() => {
-        commentStatus.value = '评论暂时无法加载，请稍后再试';
       });
   }
 
@@ -289,8 +270,6 @@ export const usePlayerStore = defineStore('player', () => {
     source,
     title,
     episodeLabel,
-    comments,
-    commentStatus,
     danmakuStatus,
     danmakuCount,
     videoRef,
@@ -303,7 +282,6 @@ export const usePlayerStore = defineStore('player', () => {
     openPlayer,
     loadPlayback,
     loadDanmaku,
-    loadComments,
     spawnDanmaku,
     removeDanmaku,
     togglePlay,

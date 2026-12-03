@@ -58,6 +58,15 @@
             </el-select>
             <el-button id="download-selected" type="primary" :disabled="!app.selected.size" @click="app.downloadSelected">下载选中分集</el-button>
           </div>
+          <div class="detail-comments">
+            <div class="panel-head"><h3>公开评论</h3><span class="muted">{{ comments.sourceLabel }}</span></div>
+            <div class="comment-list">
+              <p v-if="!comments.items.length" class="empty-state">{{ comments.status }}</p>
+              <div v-for="(item, index) in comments.items" :key="item.id || index" class="comment">
+                <p>{{ item.content }}</p>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
     </div>
@@ -65,16 +74,21 @@
 </template>
 
 <script setup>
+import { watch } from 'vue';
 import { useAppStore } from '@stores/app';
+import { useCommentsStore } from '@stores/comments';
 import { useLibraryStore } from '@stores/library';
 import { usePlayerStore } from '@stores/player';
 import { useUiStore } from '@stores/ui';
 import { searchMeta, toneClass } from '@utils/format';
 
 const app = useAppStore();
+const comments = useCommentsStore();
 const library = useLibraryStore();
 const player = usePlayerStore();
 const ui = useUiStore();
+
+watch(() => app.detail?.series_id, value => comments.load(value || ''), { immediate: true });
 
 function submitSearch() {
   const query = app.searchQueryInput.trim();
