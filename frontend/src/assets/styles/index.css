@@ -157,7 +157,7 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
 .rail-nav[hidden] { display: none; }
 .rail-prev { left: -6px; }
 .rail-next { right: -6px; }
-.rail-card { flex: 0 0 184px; scroll-snap-align: start; border: 0; background: transparent; padding: 0; text-align: left; transition: .25s; }
+.rail-card { flex: 0 0 184px; min-width: 0; scroll-snap-align: start; border: 0; background: transparent; padding: 0; text-align: left; transition: .25s; }
 .rail-card:hover { transform: translateY(-6px); }
 .poster { position: relative; display: block; aspect-ratio: 3/4; overflow: hidden; border: 1px solid var(--line); border-radius: 14px; background: #16111c; isolation: isolate; }
 .poster-art { position: absolute; inset: 0; background: radial-gradient(120% 90% at 80% 6%,var(--g1,rgba(255,77,109,.55)),transparent 64%),radial-gradient(105% 85% at 8% 102%,var(--g2,rgba(255,165,61,.3)),transparent 66%),linear-gradient(165deg,#1d1624,#0d0b12 78%); }
