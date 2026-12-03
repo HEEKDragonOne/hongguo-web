@@ -1,3 +1,13 @@
+<template>
+  <div class="poster" :class="posterClass">
+    <span class="poster-art" :data-glyph="glyph" aria-hidden="true"></span>
+    <img v-if="cover" data-cover :src="cover" :alt="title" loading="lazy" @error="onCoverError">
+    <span v-if="badge" class="badge badge-hot">{{ badge }}</span>
+    <span v-if="showCount && count" class="badge badge-count">{{ count }} 集</span>
+    <span class="poster-play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l12 7-12 7z"></path></svg></span>
+  </div>
+</template>
+
 <script setup>
 import { computed } from 'vue';
 
@@ -27,13 +37,3 @@ function onCoverError(event) {
   event.target.style.display = 'none';
 }
 </script>
-
-<template>
-  <div class="poster" :class="posterClass">
-    <span class="poster-art" :data-glyph="glyph" aria-hidden="true"></span>
-    <img v-if="cover" data-cover :src="cover" :alt="title" loading="lazy" @error="onCoverError">
-    <span v-if="badge" class="badge badge-hot">{{ badge }}</span>
-    <span v-if="showCount && count" class="badge badge-count">{{ count }} 集</span>
-    <span class="poster-play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l12 7-12 7z"></path></svg></span>
-  </div>
-</template>

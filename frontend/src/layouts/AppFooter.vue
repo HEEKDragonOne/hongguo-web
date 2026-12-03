@@ -1,7 +1,3 @@
-<script setup>
-import { GITHUB_URL } from '@utils/constants';
-</script>
-
 <template>
   <footer class="site-footer">
     <span>红果短剧 · Web Cinema</span>
@@ -9,3 +5,7 @@ import { GITHUB_URL } from '@utils/constants';
     <a :href="GITHUB_URL" target="_blank" rel="noopener noreferrer">GitHub</a>
   </footer>
 </template>
+
+<script setup>
+import { GITHUB_URL } from '@utils/constants';
+</script>

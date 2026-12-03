@@ -1,9 +1,3 @@
-<script setup>
-import AppHeader from './AppHeader.vue';
-import AppFooter from './AppFooter.vue';
-import Toast from '@components/Toast.vue';
-</script>
-
 <template>
   <AppHeader />
   <main class="container">
@@ -16,3 +10,9 @@ import Toast from '@components/Toast.vue';
   <AppFooter />
   <Toast />
 </template>
+
+<script setup>
+import AppHeader from './AppHeader.vue';
+import AppFooter from './AppFooter.vue';
+import Toast from '@components/Toast.vue';
+</script>

@@ -1,0 +1,134 @@
+html.dark {
+  --el-color-primary: #ff4d6d;
+  --el-color-primary-light-3: #ff8098;
+  --el-color-primary-light-5: #ff9db0;
+  --el-color-primary-light-7: #ffbcc9;
+  --el-color-primary-light-8: #ffd0d9;
+  --el-color-primary-light-9: #ffe7eb;
+  --el-color-primary-dark-2: #cc3a55;
+  --el-bg-color: #121219;
+  --el-bg-color-page: #07070b;
+  --el-bg-color-overlay: #17171f;
+  --el-text-color-primary: #f4f4f8;
+  --el-text-color-regular: #b9b9c8;
+  --el-text-color-secondary: #7e7e92;
+  --el-text-color-placeholder: #6f6f82;
+  --el-border-color: rgba(255,255,255,.14);
+  --el-border-color-light: rgba(255,255,255,.08);
+  --el-border-color-lighter: rgba(255,255,255,.06);
+  --el-fill-color-blank: #121219;
+  --el-fill-color-light: rgba(255,255,255,.06);
+  --el-fill-color: rgba(255,255,255,.04);
+  --el-fill-color-dark: rgba(255,255,255,.1);
+  --el-mask-color: rgba(7,7,11,.82);
+}
+
+.el-button {
+  min-height: 40px;
+  border-radius: 999px;
+  border-color: var(--line-strong);
+  background: rgba(255,255,255,.04);
+  color: var(--text);
+  font-weight: 700;
+}
+.el-button:hover {
+  border-color: rgba(255,255,255,.3);
+  background: rgba(255,255,255,.08);
+  color: var(--text);
+}
+.el-button:disabled { opacity: .4; }
+.el-button + .el-button { margin-left: 0; }
+.el-button--primary {
+  border-color: transparent;
+  background: var(--brand-grad);
+  color: #26060d;
+  box-shadow: 0 12px 30px rgba(255,77,109,.25);
+}
+.el-button--primary:hover {
+  background: var(--brand-grad);
+  color: #26060d;
+  filter: brightness(1.08);
+}
+.el-button--small { min-height: 32px; padding: 0 12px; font-size: 12px; }
+.el-button.is-text {
+  min-height: 32px;
+  padding: 0 12px;
+  border-color: transparent;
+  background: transparent;
+  color: var(--text-2);
+  font-weight: 600;
+}
+.el-button.is-text:hover { background: rgba(255,255,255,.06); color: var(--text); }
+.el-button.btn-delete { color: #ff9aa9; }
+
+.el-input__wrapper {
+  border-radius: 999px;
+  background: rgba(255,255,255,.04);
+  box-shadow: 0 0 0 1px var(--line) inset;
+  padding: 0 14px;
+}
+.el-input__wrapper:hover { box-shadow: 0 0 0 1px var(--line-strong) inset; }
+.el-input__wrapper.is-focus { box-shadow: 0 0 0 1px rgba(255,77,109,.55) inset; }
+.el-input__inner { color: var(--text); }
+.el-input__inner::placeholder { color: var(--muted); }
+
+.el-select__wrapper {
+  min-height: 38px;
+  border-radius: 10px;
+  background: #15151d;
+  box-shadow: 0 0 0 1px var(--line-strong) inset;
+}
+.el-select__placeholder,
+.el-select__selected-item { color: var(--text); }
+.el-select-dropdown__item.is-selected { color: var(--brand); }
+
+.el-tabs__header { margin-bottom: 12px; }
+.el-tabs__nav-wrap::after { display: none; }
+.el-tabs__item { padding: 0 14px; color: var(--text-2); font-weight: 700; }
+.el-tabs__item:hover { color: var(--text); }
+.el-tabs__item.is-active { color: #fff; }
+.el-tabs__active-bar { height: 2px; border-radius: 2px; background: var(--brand-grad); }
+
+.el-checkbox { color: var(--text-2); font-weight: 600; }
+.el-checkbox__inner { background: transparent; border-color: var(--line-strong); }
+.el-checkbox__input.is-checked .el-checkbox__inner { background: var(--brand); border-color: var(--brand); }
+
+.el-switch__core { border-color: var(--line-strong); background: rgba(255,255,255,.12); }
+.el-switch.is-checked .el-switch__core { border-color: var(--brand); background: var(--brand); }
+
+.el-progress-bar__outer { background: rgba(255,255,255,.08); }
+.el-progress-bar__inner { background: var(--brand-grad); }
+
+.main-nav .el-button { min-height: 0; padding: 9px 12px; border-radius: 10px; }
+.header-query-input { flex: 1; min-width: 0; }
+.header-query-input .el-input__wrapper { border-radius: 0; box-shadow: none; background: transparent; padding: 0; }
+.header-query-input .el-input__inner { height: 30px; }
+.header-submit.el-button { min-height: 30px; height: 30px; padding: 0 12px; border: 0; border-radius: 999px; background: var(--brand-grad); color: #27070d; font-size: 12px; font-weight: 800; }
+.header-submit.el-button:hover { background: var(--brand-grad); color: #27070d; }
+.icon-btn.el-button { min-height: 38px; width: 38px; height: 38px; padding: 0; }
+
+.big-search .el-input { flex: 1; min-width: 0; }
+.big-search .el-input__wrapper { border-radius: 0; box-shadow: none; background: transparent; padding: 0; }
+.big-search .el-input__inner { height: 52px; font-size: 15px; }
+.section-link.el-button { min-height: 0; height: auto; padding: 0; border: 0; background: transparent; color: var(--text-2); font-size: 12px; font-weight: 400; }
+.section-link.el-button:hover { background: transparent; color: var(--text); }
+.rank-tabs .el-tabs__header { margin-bottom: 0; }
+.rank-tabs .el-tabs__item { padding: 0 10px; font-size: 12px; }
+.player-controls .el-button { min-height: 0; height: auto; padding: 0 6px; border: 0; background: transparent; color: var(--text); }
+.player-controls .el-button:hover { background: rgba(255,255,255,.08); }
+.center-play.el-button { min-height: 62px; width: 62px; height: 62px; padding: 0; border: 0; border-radius: 50%; background: rgba(255,255,255,.82); color: #24060d; }
+.center-play.el-button:hover { background: rgba(255,255,255,.9); color: #24060d; }
+.switch-row .el-switch { flex: none; margin-left: auto; }
+.task-check .el-checkbox { height: auto; }
+.task-check .el-checkbox__label { padding-left: 4px; }
+.drama-card .el-progress { margin-top: 10px; }
+.task-item .el-progress { margin-top: 10px; }
+.task-item .el-progress-bar__outer { background: rgba(255,255,255,.08); }
+.library-tabs .el-tabs__header,
+#task-tabs .el-tabs__header { margin-bottom: 0; }
+.download-bar .el-select { width: 140px; }
+.field .el-select { width: 160px; }
+.player-controls .el-select { flex: none; width: 68px; min-height: 0; padding: 0; border: 0; background: transparent; }
+.player-controls .el-select__wrapper { min-height: 30px; height: 30px; padding: 0 4px 0 6px; border-radius: 8px; background: rgba(255,255,255,.04); box-shadow: 0 0 0 1px rgba(255,255,255,.16) inset; }
+.player-controls .el-select__placeholder { font-size: 12px; }
+.player-controls .el-select__caret { font-size: 11px; }

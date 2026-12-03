@@ -1,28 +1,10 @@
-<script setup>
-import { useAppStore } from '@stores/app';
-import { useLibraryStore } from '@stores/library';
-import { usePlayerStore } from '@stores/player';
-import { useUiStore } from '@stores/ui';
-import { searchMeta, toneClass } from '@utils/format';
-
-const app = useAppStore();
-const library = useLibraryStore();
-const player = usePlayerStore();
-const ui = useUiStore();
-
-function submitSearch() {
-  const query = app.searchQueryInput.trim();
-  if (query) app.runSearch(query, 1);
-}
-</script>
-
 <template>
   <section id="view-search" class="view" :hidden="ui.view !== 'search'" aria-labelledby="search-title">
     <div class="page-head"><div><p class="eyebrow">SEARCH & DOWNLOAD</p><h1 class="page-title" id="search-title">搜索与下载</h1><p>输入剧名或关键词，找到后选集下载。</p></div></div>
     <form id="search-form" class="big-search" @submit.prevent="submitSearch">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.6-3.6"></path></svg>
-      <input id="search-query" v-model="app.searchQueryInput" type="search" maxlength="100" placeholder="输入剧名或关键词" aria-label="搜索剧名" required>
-      <button type="submit" class="btn btn-primary">搜索</button>
+      <el-input v-model="app.searchQueryInput" type="search" maxlength="100" placeholder="输入剧名或关键词" aria-label="搜索剧名" />
+      <el-button type="primary" native-type="submit">搜索</el-button>
     </form>
     <div class="search-layout">
       <section class="panel results-panel" aria-labelledby="results-title">
@@ -38,9 +20,9 @@ function submitSearch() {
           </button>
         </div>
         <div class="pager">
-          <button id="prev-page" type="button" class="btn btn-quiet" :hidden="app.searchPage <= 1" @click="app.runSearch(app.searchQuery, Math.max(1, app.searchPage - 1))">上一页</button>
+          <el-button id="prev-page" text :hidden="app.searchPage <= 1" @click="app.runSearch(app.searchQuery, Math.max(1, app.searchPage - 1))">上一页</el-button>
           <span id="page-label" class="muted">第 {{ app.searchPage }} 页</span>
-          <button id="next-page" type="button" class="btn btn-quiet" :hidden="!app.searchHasMore" @click="app.runSearch(app.searchQuery, app.searchPage + 1)">下一页</button>
+          <el-button id="next-page" text :hidden="!app.searchHasMore" @click="app.runSearch(app.searchQuery, app.searchPage + 1)">下一页</el-button>
         </div>
       </section>
       <section class="panel detail-panel" aria-labelledby="detail-title">
@@ -58,22 +40,44 @@ function submitSearch() {
               <p id="detail-info" class="muted">{{ app.detailInfo }}</p>
               <p id="detail-intro" class="detail-intro">{{ app.detail?.intro || '' }}</p>
               <div class="detail-actions">
-                <button id="detail-play" type="button" class="btn btn-primary" @click="app.detail && player.openPlayer(app.detail.series_id)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l12 7-12 7z"></path></svg>播放本剧</button>
-                <button id="detail-favorite" type="button" class="btn btn-ghost" @click="app.detail && library.toggleFavorite(app.detail.series_id)">{{ app.detailFavoriteLabel }}</button>
+                <el-button id="detail-play" type="primary" @click="app.detail && player.openPlayer(app.detail.series_id)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l12 7-12 7z"></path></svg>播放本剧</el-button>
+                <el-button id="detail-favorite" @click="app.detail && library.toggleFavorite(app.detail.series_id)">{{ app.detailFavoriteLabel }}</el-button>
               </div>
             </div>
           </div>
-          <div class="episode-toolbar"><h3>选择分集</h3><div><button id="select-all" type="button" class="btn btn-quiet" @click="(app.detail?.episodes || []).forEach(ep => app.selected.add(String(ep.vid)))">全选</button><button id="clear-selection" type="button" class="btn btn-quiet" @click="app.selected.clear()">清空</button><span id="selection-count" class="muted">已选 {{ app.selected.size }} 集</span></div></div>
+          <div class="episode-toolbar"><h3>选择分集</h3><div><el-button id="select-all" text @click="(app.detail?.episodes || []).forEach(ep => app.selected.add(String(ep.vid)))">全选</el-button><el-button id="clear-selection" text @click="app.selected.clear()">清空</el-button><span id="selection-count" class="muted">已选 {{ app.selected.size }} 集</span></div></div>
           <div id="episodes" class="episode-grid" role="group" aria-label="分集列表">
             <button v-for="ep in app.detail?.episodes || []" :key="ep.vid" type="button" class="episode" :class="{ 'is-selected': app.selected.has(String(ep.vid)) }" :title="`单击选中，双击播放`" :data-vid="ep.vid" @click="app.toggleEpisode(ep.vid)" @dblclick="app.detail && player.openPlayer(app.detail.series_id, ep.vid)">{{ ep.vid_index }}</button>
           </div>
           <div class="download-bar">
             <label for="download-quality">下载画质</label>
-            <select id="download-quality" v-model="app.settings.quality" class="select" @change="app.saveSettings"><option value="auto">自动</option><option value="720p">720P</option><option value="1080p">1080P</option></select>
-            <button id="download-selected" type="button" class="btn btn-primary" :disabled="!app.selected.size" @click="app.downloadSelected">下载选中分集</button>
+            <el-select id="download-quality" v-model="app.settings.quality" @change="app.saveSettings">
+              <el-option label="自动" value="auto" />
+              <el-option label="720P" value="720p" />
+              <el-option label="1080P" value="1080p" />
+            </el-select>
+            <el-button id="download-selected" type="primary" :disabled="!app.selected.size" @click="app.downloadSelected">下载选中分集</el-button>
           </div>
         </div>
       </section>
     </div>
   </section>
 </template>
+
+<script setup>
+import { useAppStore } from '@stores/app';
+import { useLibraryStore } from '@stores/library';
+import { usePlayerStore } from '@stores/player';
+import { useUiStore } from '@stores/ui';
+import { searchMeta, toneClass } from '@utils/format';
+
+const app = useAppStore();
+const library = useLibraryStore();
+const player = usePlayerStore();
+const ui = useUiStore();
+
+function submitSearch() {
+  const query = app.searchQueryInput.trim();
+  if (query) app.runSearch(query, 1);
+}
+</script>
