@@ -81,6 +81,7 @@ html.dark {
 .el-select__placeholder,
 .el-select__selected-item { color: var(--text); }
 .el-select-dropdown__item.is-selected { color: var(--brand); }
+.concurrency-popper .el-select-dropdown__wrap { max-height: min(400px, 70vh); }
 
 .el-tabs__header { margin-bottom: 12px; }
 .el-tabs__nav-wrap::after { display: none; }

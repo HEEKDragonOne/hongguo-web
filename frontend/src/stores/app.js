@@ -2,7 +2,7 @@ import { defineStore } from 'pinia';
 import { computed, reactive, ref } from 'vue';
 import { getCategories, getCatalog, getSeries } from '@api/catalog';
 import { searchDrama } from '@api/search';
-import { submitDownload } from '@api/download';
+import { submitDownload, updateQueueSettings } from '@api/download';
 import { navigate, writeRoute } from '@composables/useNavigation';
 import { CATEGORY_FALLBACK } from '@utils/constants';
 import { cardMeta, fmtCount, fmtRating } from '@utils/format';
@@ -212,6 +212,19 @@ export const useAppStore = defineStore('app', () => {
     saveJSON('hg_settings', settings);
   }
 
+  async function setConcurrency(value) {
+    try {
+      const result = await updateQueueSettings({ concurrency: Number(value) });
+      if (serverInfo.value) serverInfo.value = { ...serverInfo.value, concurrency: result.concurrency, downloadInterval: result.downloadInterval };
+      const message = result.concurrency > 3
+        ? `下载并发数已设为 ${result.concurrency}，偏高可能触发来源限流，建议 1–3`
+        : `下载并发数已设为 ${result.concurrency}，重启后仍保留`;
+      ui.toast(message);
+    } catch (error) {
+      ui.toast(error.message, true);
+    }
+  }
+
   function clearLocal() {
     library.clearLocal();
     ui.toast('本地记录已清除');
@@ -265,6 +278,7 @@ export const useAppStore = defineStore('app', () => {
     toggleEpisode,
     downloadSelected,
     saveSettings,
+    setConcurrency,
     clearLocal,
     dispose,
   };

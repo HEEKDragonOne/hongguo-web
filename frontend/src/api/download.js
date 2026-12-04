@@ -13,4 +13,10 @@ export const cancelTask = taskId => http.post(`/api/tasks/${taskId}/cancel`, {})
 
 export const mergeTasks = taskIds => http.post('/api/merge', { taskIds });
 
+export const pauseQueue = () => http.post('/api/queue/pause', {});
+
+export const resumeQueue = () => http.post('/api/queue/resume', {});
+
+export const updateQueueSettings = settings => http.post('/api/queue/settings', settings);
+
 export const fileUrl = taskId => `/api/files/${taskId}?clientId=${encodeURIComponent(getClientId())}`;

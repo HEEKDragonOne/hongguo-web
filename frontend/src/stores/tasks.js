@@ -1,16 +1,30 @@
 import { defineStore } from 'pinia';
 import { computed, reactive, ref } from 'vue';
-import { cancelTask as requestCancel, deleteTasks, fileUrl, getTasks, mergeTasks, retryTask as requestRetry } from '@api/download';
+import { cancelTask as requestCancel, deleteTasks, fileUrl, getTasks, mergeTasks, pauseQueue, resumeQueue, retryTask as requestRetry } from '@api/download';
+import { useAppStore } from './app';
 import { useUiStore } from './ui';
 
 export const useTasksStore = defineStore('tasks', () => {
   const ui = useUiStore();
+  const app = useAppStore();
   const tasks = ref([]);
   const taskFilter = ref('all');
   const mergeSelected = reactive(new Set());
+  const queuePaused = ref(false);
   let mergeTimer = null;
 
   const activeTaskCount = computed(() => tasks.value.filter(task => ['queued', 'running'].includes(task.status)).length);
+  const statusCounts = computed(() => {
+    const counts = { queued: 0, running: 0, completed: 0, failed: 0 };
+    for (const task of tasks.value) {
+      if (task.status === 'queued') counts.queued++;
+      else if (task.status === 'running') counts.running++;
+      else if (task.status === 'completed') counts.completed++;
+      else counts.failed++;
+    }
+    return counts;
+  });
+  const concurrency = computed(() => app.serverInfo?.concurrency || 1);
   const filteredTasks = computed(() =>
     tasks.value.filter(
       task =>
@@ -35,6 +49,7 @@ export const useTasksStore = defineStore('tasks', () => {
     try {
       const data = await getTasks();
       tasks.value = data.tasks || [];
+      if (app.serverInfo) queuePaused.value = !!app.serverInfo.paused;
       const valid = new Set(tasks.value.map(task => task.id));
       for (const id of mergeSelected) if (!valid.has(id)) mergeSelected.delete(id);
     } catch {
@@ -159,6 +174,49 @@ export const useTasksStore = defineStore('tasks', () => {
       .catch(error => ui.toast(error.message, true));
   }
 
+  async function toggleQueuePause() {
+    try {
+      const result = queuePaused.value ? await resumeQueue() : await pauseQueue();
+      queuePaused.value = !!result.paused;
+      ui.toast(queuePaused.value ? '队列已暂停，运行中的任务会继续完成' : '队列已继续');
+    } catch (error) {
+      ui.toast(error.message, true);
+    }
+  }
+
+  async function retryFailedTasks() {
+    const ids = tasks.value
+      .filter(task => ['failed', 'cancelled', 'interrupted'].includes(task.status))
+      .map(task => task.id);
+    if (!ids.length) {
+      ui.toast('没有需要重试的任务');
+      return;
+    }
+    const results = await Promise.allSettled(ids.map(id => requestRetry(id)));
+    const ok = results.filter(result => result.status === 'fulfilled').length;
+    if (ok) mergeSelected.clear();
+    await refreshTasks();
+    ui.toast(ok === ids.length ? `已重新排队 ${ok} 个任务` : `已重新排队 ${ok} 个，${ids.length - ok} 个无法重试（可能已存在相同任务）`, ok !== ids.length);
+  }
+
+  async function clearCompletedTasks() {
+    const ids = tasks.value.filter(task => task.status === 'completed').map(task => task.id);
+    if (!ids.length) return;
+    if (!confirm(`确定清空 ${ids.length} 条已完成记录吗？对应的视频文件也会一并删除，且不可恢复。`)) return;
+    try {
+      let removedFiles = 0;
+      for (let i = 0; i < ids.length; i += 500) {
+        const result = await deleteTasks(ids.slice(i, i + 500));
+        removedFiles += result.removedFiles || 0;
+      }
+      for (const id of ids) mergeSelected.delete(id);
+      await refreshTasks();
+      ui.toast(`已清空 ${ids.length} 条记录，移除 ${removedFiles} 个文件`);
+    } catch (error) {
+      ui.toast(error.message, true);
+    }
+  }
+
   function dispose() {
     clearInterval(mergeTimer);
   }
@@ -167,7 +225,10 @@ export const useTasksStore = defineStore('tasks', () => {
     tasks,
     taskFilter,
     mergeSelected,
+    queuePaused,
     activeTaskCount,
+    statusCounts,
+    concurrency,
     filteredTasks,
     mergeableTasks,
     mergeLabel,
@@ -182,6 +243,9 @@ export const useTasksStore = defineStore('tasks', () => {
     deleteSelectedTasks,
     retryTask,
     cancelTask,
+    toggleQueuePause,
+    retryFailedTasks,
+    clearCompletedTasks,
     dispose,
   };
 });

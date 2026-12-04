@@ -305,6 +305,12 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
 .library-card:hover .library-check, .library-card:focus-within .library-check, .library-card.is-selected .library-check { opacity: 1; visibility: visible; }
 @media (hover: none) { .library-check { opacity: 1; visibility: visible; } }
 .library-card.is-selected .poster { outline: 2px solid var(--brand); outline-offset: 2px; border-radius: 16px; }
+.task-summary { display: flex; align-items: stretch; gap: 10px; margin-bottom: 18px; flex-wrap: wrap; }
+.task-stat { flex: 1 1 110px; display: flex; flex-direction: column; gap: 4px; padding: 12px 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
+.task-stat span { color: var(--muted); font-size: 12px; }
+.task-stat strong { font-size: 22px; line-height: 1; }
+.queue-meta { display: flex; align-items: center; gap: 8px; padding: 0 14px; color: var(--muted); font-size: 12px; white-space: nowrap; }
+.queue-paused { padding: 3px 8px; border-radius: 999px; background: rgba(255,165,61,.12); color: #ffc27a; font-weight: 800; }
 .task-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 18px; flex-wrap: wrap; }
 .task-toolbar-actions { display: flex; align-items: center; gap: 10px; }
 .task-check { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
@@ -313,6 +319,9 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
 .task-item { display: grid; grid-template-columns: 1fr auto; gap: 14px; padding: 16px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); }
 .task-item strong { display: block; }
 .task-item small { color: var(--muted); }
+.task-progress-wrap { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+.task-progress-wrap .el-progress { flex: 1; }
+.task-percent { min-width: 38px; color: var(--muted); font-size: 11px; text-align: right; }
 .task-progress { height: 5px; margin-top: 10px; overflow: hidden; border-radius: 5px; background: rgba(255,255,255,.08); }
 .task-progress i { display: block; height: 100%; border-radius: 5px; background: var(--brand-grad); }
 .task-actions { display: flex; align-items: center; gap: 8px; }
@@ -324,6 +333,7 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
 .settings-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 20px; }
 .settings-grid .panel h2 { font-size: 20px; }
 .field { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.field small { display: block; margin-top: 4px; color: var(--muted); }
 .switch-row { position: relative; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--line); cursor: pointer; }
 .switch-row small { display: block; color: var(--muted); }
 .switch-row input { position: absolute; opacity: 0; }

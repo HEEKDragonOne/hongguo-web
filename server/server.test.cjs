@@ -319,3 +319,75 @@ test('delete rejects malformed task ids', async t => {
   assert.equal((await api('/api/tasks/delete', { taskIds: ['../escape'] })).status, 400);
   assert.equal((await api('/api/tasks/delete', { taskIds: ['11111111-1111-4111-8111-111111111111', '11111111-1111-4111-8111-111111111111'] })).status, 400);
 });
+test('rejects invalid concurrency and download interval', () => {
+  assert.throws(() => createApp({ token: TOKEN, concurrency: 0 }), /并发数/);
+  assert.throws(() => createApp({ token: TOKEN, concurrency: 51 }), /并发数/);
+  assert.throws(() => createApp({ token: TOKEN, downloadInterval: -1 }), /间隔/);
+});
+test('concurrency pool limits workers to the configured size', async t => {
+  let started = 0, peak = 0, inFlight = 0;
+  const releases = [];
+  const media = {
+    series: async () => detail,
+    download: async () => new Promise(resolve => {
+      started++; inFlight++; peak = Math.max(peak, inFlight);
+      releases.push(() => { inFlight--; resolve(); });
+    }),
+  };
+  const { app, api } = await setup(t, { media, concurrency: 2, downloadInterval: 0 });
+  await api('/api/downloads', { seriesId: '123', episodeIds: ['456', '789'] });
+  app.store.add([3, 4].map(index => makeTask({ type: 'download', owner: CLIENT_ID, seriesId: '123', seriesTitle: '测试', vid: String(900 + index), episodeIndex: index, quality: 'auto' })));
+  const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
+  app.drain();
+  await delay(20);
+  assert.equal(started, 2);
+  assert.equal(peak, 2, 'the pool must never exceed two workers');
+  assert.equal(app.store.tasks.filter(task => task.status === 'queued').length, 2);
+  releases.shift()();
+  await delay(20);
+  assert.equal(started, 3, 'a finished worker frees exactly one slot');
+  assert.equal(peak, 2);
+  releases.shift()();
+  await delay(20);
+  assert.equal(started, 4);
+  while (releases.length) releases.shift()();
+  await delay(20);
+});
+test('status exposes queue settings and pause/resume gates new workers', async t => {
+  let started = 0;
+  const media = { series: async () => detail, download: async () => { started++; } };
+  const { app, api } = await setup(t, { media, concurrency: 2, downloadInterval: 0 });
+  const status = await api('/api/status');
+  assert.equal(status.body.concurrency, 2);
+  assert.equal(status.body.paused, false);
+  assert.equal(status.body.queued, 0);
+  await api('/api/downloads', { seriesId: '123', episodeIds: ['456'] });
+  assert.equal((await api('/api/status')).body.queued, 1);
+  assert.equal((await api('/api/queue/pause', {})).status, 200);
+  app.drain();
+  await new Promise(resolve => setTimeout(resolve, 20));
+  assert.equal(started, 0);
+  assert.equal(app.store.tasks[0].status, 'queued');
+  assert.equal((await api('/api/status')).body.paused, true);
+  assert.equal((await api('/api/queue/resume', {})).status, 200);
+  await new Promise(resolve => setTimeout(resolve, 20));
+  assert.equal(started, 1);
+});
+test('queue settings change at runtime and survive a restart', async t => {
+  const { app, api, root } = await setup(t, { concurrency: 1, downloadInterval: 1000 });
+  assert.equal((await api('/api/status')).body.concurrency, 1);
+  const updated = await api('/api/queue/settings', { concurrency: 4 });
+  assert.equal(updated.status, 200);
+  assert.equal(updated.body.concurrency, 4);
+  const status = await api('/api/status');
+  assert.equal(status.body.concurrency, 4);
+  assert.equal(status.body.downloadInterval, 1000);
+  assert.equal((await api('/api/queue/settings', { concurrency: 0 })).status, 400);
+  assert.equal((await api('/api/queue/settings', { downloadInterval: 70000 })).status, 400);
+  assert.equal((await api('/api/status')).body.concurrency, 4, 'invalid values must not change runtime settings');
+  const file = path.join(root, 'data', 'queue-settings.json');
+  assert.deepEqual(JSON.parse(fs.readFileSync(file, 'utf8')), { version: 1, concurrency: 4, downloadInterval: 1000 });
+  const reloaded = createApp({ token: TOKEN, dataRoot: path.join(root, 'data'), downloadRoot: path.join(root, 'downloads'), autoStart: false, media: { series: async () => detail } });
+  assert.deepEqual(reloaded.queueSettings, { concurrency: 4, downloadInterval: 1000 });
+  await reloaded.close();
+});
