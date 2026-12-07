@@ -391,3 +391,17 @@ test('queue settings change at runtime and survive a restart', async t => {
   assert.deepEqual(reloaded.queueSettings, { concurrency: 4, downloadInterval: 1000 });
   await reloaded.close();
 });
+
+test('publicTask exposes vid so the client can mark downloaded episodes', async t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'hongguo-publictask-test-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const store = new Storage(path.join(root, 'data'), path.join(root, 'downloads'));
+  const task = makeTask({ type: 'download', owner: CLIENT_ID, seriesId: '123', seriesTitle: '测试', vid: '456', episodeIndex: 1, quality: 'auto' });
+  fs.mkdirSync(store.directory(task), { recursive: true });
+  fs.writeFileSync(store.output(task), 'fake video');
+  store.update(task, { status: 'completed' });
+  const view = store.publicTask(task);
+  assert.equal(view.vid, '456');
+  assert.equal(view.seriesId, '123');
+  assert.equal(view.status, 'completed');
+});

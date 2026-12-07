@@ -17,6 +17,9 @@
               <span id="play-time" class="time">{{ player.playTime }}</span>
               <input id="seek" type="range" min="0" max="100" :value="player.seekValue" aria-label="播放进度" @input="player.onSeek">
               <span id="play-duration" class="time">{{ player.playDuration }}</span>
+              <el-button id="mute-toggle" text aria-label="静音" title="静音（M）" @click="player.toggleMute">🔊</el-button>
+              <input id="volume" type="range" min="0" max="100" value="100" aria-label="音量" @input="player.onVolume">
+              <el-button id="pip-toggle" text aria-label="画中画" title="画中画" @click="player.togglePictureInPicture">画中画</el-button>
               <el-button id="danmaku-toggle" text aria-label="切换弹幕" title="弹幕" @click="player.toggleDanmaku">弹</el-button>
               <el-button id="autoplay-toggle" text :class="{ 'is-active': app.settings.autoplay }" :aria-pressed="String(app.settings.autoplay)" :title="app.settings.autoplay ? '自动连播：开（点击关闭）' : '自动连播：关（点击开启）'" aria-label="切换自动连播" @click="player.toggleAutoplay">连播</el-button>
               <el-select v-model="speed" aria-label="播放速度" @change="value => player.onSpeed({ target: { value } })">
@@ -35,9 +38,7 @@
           <div class="detail-actions"><el-button id="player-favorite" @click="player.seriesId && library.toggleFavorite(player.seriesId)">{{ playerFavoriteLabel }}</el-button><el-button id="player-download" @click="player.downloadCurrentEpisode">下载本集</el-button></div>
         </div>
         <section class="panel" aria-labelledby="episode-list-title"><div class="panel-head"><h2 id="episode-list-title">完整合集</h2><span id="episode-list-total" class="muted">{{ player.detail?.episodes?.length || 0 }} 集</span></div>
-          <div id="player-episodes" class="episode-grid compact">
-            <button v-for="item in player.detail?.episodes || []" :key="item.vid" type="button" class="episode" :class="{ 'is-current': String(item.vid) === player.vid }" :title="item.title || ''" @click="player.openPlayer(player.seriesId, item.vid)">{{ item.vid_index }}</button>
-          </div>
+          <EpisodeGrid id="player-episodes" :episodes="player.detail?.episodes || []" :current-vid="player.vid" :downloaded="tasks.downloadedVids(player.seriesId)" compact mode="current" @play="vid => player.openPlayer(player.seriesId, vid)" />
         </section>
       </div>
       <aside class="watch-side">
@@ -58,19 +59,22 @@
 </template>
 
 <script setup>
-import { computed, ref, watch } from 'vue';
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import { storeToRefs } from 'pinia';
+import EpisodeGrid from '@components/EpisodeGrid.vue';
 import Poster from '@components/Poster.vue';
 import { useAppStore } from '@stores/app';
 import { useLibraryStore } from '@stores/library';
 import { usePlayerStore } from '@stores/player';
 import { useRecommendationsStore } from '@stores/recommendations';
+import { useTasksStore } from '@stores/tasks';
 import { useUiStore } from '@stores/ui';
 
 const app = useAppStore();
 const library = useLibraryStore();
 const player = usePlayerStore();
 const recommendations = useRecommendationsStore();
+const tasks = useTasksStore();
 const ui = useUiStore();
 const { videoRef, playerFrame } = storeToRefs(player);
 const speed = ref('1');
@@ -84,4 +88,7 @@ watch(
   },
   { immediate: true },
 );
+
+onMounted(() => document.addEventListener('keydown', player.onKeyDown));
+onUnmounted(() => document.removeEventListener('keydown', player.onKeyDown));
 </script>

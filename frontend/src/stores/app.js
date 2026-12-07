@@ -21,6 +21,8 @@ export const useAppStore = defineStore('app', () => {
   const discoverPage = ref(1);
   const freshTitle = ref('新剧上线');
   const freshMode = ref('');
+  const genres = ref([]);
+  const activeGenre = ref('');
   const heroItems = ref([]);
   const heroIndex = ref(0);
   const hotItems = ref([]);
@@ -85,8 +87,10 @@ export const useAppStore = defineStore('app', () => {
       heroItems.value = (hot.results || []).slice(0, 5);
       hotItems.value = (hot.results || []).slice(0, 14);
       freshItems.value = (fresh.results || []).slice(0, 18);
+      genres.value = fresh.genres || [];
       freshTitle.value = '新剧上线';
       freshMode.value = '';
+      activeGenre.value = '';
       showHero(0);
       clearInterval(heroTimer);
       if (heroItems.value.length) {
@@ -102,14 +106,24 @@ export const useAppStore = defineStore('app', () => {
   async function loadFreshPage(page) {
     freshLoading.value = true;
     try {
-      const data = await getCatalog('real-drama', page);
+      const data = await getCatalog(freshMode.value || 'real-drama', page, activeGenre.value);
       freshItems.value = data.results || [];
-      freshTitle.value = categories.value.find(item => item.slug === 'real-drama')?.label || '新剧上线';
+      if (data.genres?.length) genres.value = data.genres;
+      const genreLabel = genres.value.find(item => item.slug === activeGenre.value)?.label;
+      freshTitle.value = genreLabel
+        ? `${genreLabel}短剧`
+        : categories.value.find(item => item.slug === (freshMode.value || 'real-drama'))?.label || '新剧上线';
     } catch (error) {
       ui.toast(`换一批失败：${error.message}`, true);
     } finally {
       freshLoading.value = false;
     }
+  }
+
+  async function setGenre(slug) {
+    activeGenre.value = slug || '';
+    discoverPage.value = 1;
+    await loadFreshPage(1);
   }
 
   function refreshNew() {
@@ -138,10 +152,11 @@ export const useAppStore = defineStore('app', () => {
     navigate('discover');
     freshTitle.value = categories.value.find(item => item.slug === slug)?.label || '分类结果';
     freshMode.value = slug;
+    activeGenre.value = '';
     try {
       const data = await getCatalog(slug, 1);
       freshItems.value = data.results || [];
-      if (data.genres?.length) ui.toast(`可筛选题材：${data.genres.slice(0, 6).map(item => item.label).join('、')}`);
+      if (data.genres?.length) genres.value = data.genres;
     } catch (error) {
       ui.toast(`分类加载失败：${error.message}`, true);
     }
@@ -242,6 +257,8 @@ export const useAppStore = defineStore('app', () => {
     discoverPage,
     freshTitle,
     freshMode,
+    genres,
+    activeGenre,
     heroItems,
     heroIndex,
     hotItems,
@@ -273,6 +290,7 @@ export const useAppStore = defineStore('app', () => {
     refreshNew,
     loadRank,
     loadCategory,
+    setGenre,
     runSearch,
     selectSeries,
     toggleEpisode,

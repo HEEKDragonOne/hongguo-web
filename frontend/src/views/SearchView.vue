@@ -45,10 +45,8 @@
               </div>
             </div>
           </div>
-          <div class="episode-toolbar"><h3>选择分集</h3><div><el-button id="select-all" text @click="(app.detail?.episodes || []).forEach(ep => app.selected.add(String(ep.vid)))">全选</el-button><el-button id="clear-selection" text @click="app.selected.clear()">清空</el-button><span id="selection-count" class="muted">已选 {{ app.selected.size }} 集</span></div></div>
-          <div id="episodes" class="episode-grid" role="group" aria-label="分集列表">
-            <button v-for="ep in app.detail?.episodes || []" :key="ep.vid" type="button" class="episode" :class="{ 'is-selected': app.selected.has(String(ep.vid)) }" :title="`单击选中，双击播放`" :data-vid="ep.vid" @click="app.toggleEpisode(ep.vid)" @dblclick="app.detail && player.openPlayer(app.detail.series_id, ep.vid)">{{ ep.vid_index }}</button>
-          </div>
+          <div class="episode-toolbar"><h3>选择分集<span v-if="tasks.downloadedCount(app.detail?.series_id)" class="downloaded-badge">已下载 {{ tasks.downloadedCount(app.detail?.series_id) }} 集</span></h3><div><el-button id="select-all" text @click="(app.detail?.episodes || []).forEach(ep => app.selected.add(String(ep.vid)))">全选</el-button><el-button id="clear-selection" text @click="app.selected.clear()">清空</el-button><span id="selection-count" class="muted">已选 {{ app.selected.size }} 集</span></div></div>
+          <EpisodeGrid id="episodes" :episodes="app.detail?.episodes || []" :selected="app.selected" :downloaded="tasks.downloadedVids(app.detail?.series_id)" mode="select" @select="app.toggleEpisode" @play="vid => app.detail && player.openPlayer(app.detail.series_id, vid)" />
           <div class="download-bar">
             <label for="download-quality">下载画质</label>
             <el-select id="download-quality" v-model="app.settings.quality" @change="app.saveSettings">
@@ -75,10 +73,12 @@
 
 <script setup>
 import { watch } from 'vue';
+import EpisodeGrid from '@components/EpisodeGrid.vue';
 import { useAppStore } from '@stores/app';
 import { useCommentsStore } from '@stores/comments';
 import { useLibraryStore } from '@stores/library';
 import { usePlayerStore } from '@stores/player';
+import { useTasksStore } from '@stores/tasks';
 import { useUiStore } from '@stores/ui';
 import { searchMeta, toneClass } from '@utils/format';
 
@@ -86,6 +86,7 @@ const app = useAppStore();
 const comments = useCommentsStore();
 const library = useLibraryStore();
 const player = usePlayerStore();
+const tasks = useTasksStore();
 const ui = useUiStore();
 
 watch(() => app.detail?.series_id, value => comments.load(value || ''), { immediate: true });

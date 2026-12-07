@@ -61,7 +61,15 @@
     </section>
 
     <section class="section" aria-labelledby="new-title">
-      <div class="section-head"><div><h2 class="section-title" id="new-title">{{ app.freshTitle }}</h2><p>最新上架，抢先看</p></div><el-button id="refresh-new" text class="section-link" @click="app.refreshNew">换一批 <span>↻</span></el-button></div>
+      <div class="section-head">
+        <div><h2 class="section-title" id="new-title">{{ app.freshTitle }}</h2><p>最新上架，抢先看</p></div>
+        <div class="section-actions">
+          <el-select id="genre-filter" class="genre-filter" :model-value="app.activeGenre" placeholder="全部题材" clearable @change="app.setGenre">
+            <el-option v-for="genre in app.genres" :key="genre.slug" :label="genre.label" :value="genre.slug" />
+          </el-select>
+          <el-button id="refresh-new" text class="section-link" @click="app.refreshNew">换一批 <span>↻</span></el-button>
+        </div>
+      </div>
       <div id="new-grid" class="drama-grid">
         <p v-if="app.freshLoading" class="empty-state">正在换一批…</p>
         <template v-else>

@@ -35,15 +35,17 @@ export const usePlayerStore = defineStore('player', () => {
   const seekValue = ref(0);
   const playTime = ref('00:00');
   const playDuration = ref('00:00');
-  let danmakuSeen = new Set();
   let danmakuSeq = 0;
-  let historySaveTimer = 0;
+  let danmakuCursor = 0;
+  let lastHistorySaveAt = 0;
+  let onPageHide = null;
 
   const playerBgGlyph = computed(() => detail.value?.series_title?.slice(0, 1) || '剧');
   const playerBgStyle = computed(() => ({ '--g1': 'rgba(255,77,109,.32)', '--g2': 'rgba(255,165,61,.2)' }));
 
   async function openPlayer(idValue, episodeVid) {
     navigate('player');
+    attachPageListeners();
     const id = String(idValue);
     let value = seriesId.value === id ? detail.value : null;
     if (!value) {
@@ -85,17 +87,29 @@ export const usePlayerStore = defineStore('player', () => {
     playing.value = false;
     loading.value = true;
     loadingText.value = '正在准备片源（首次需要解密缓存）…';
+    const requested = app.settings.quality;
+    let degraded = false;
     try {
-      const result = await getPlayInfo({ seriesId: seriesId.value, vid: vid.value, quality: app.settings.quality });
+      let result;
+      try {
+        result = await getPlayInfo({ seriesId: seriesId.value, vid: vid.value, quality: requested });
+      } catch (qualityError) {
+        if (requested === 'auto') throw qualityError;
+        // 指定画质没有片源时自动降级一次，下载链路仍保持严格不降级。
+        loadingText.value = '所选清晰度无片源，正在尝试自动画质…';
+        result = await getPlayInfo({ seriesId: seriesId.value, vid: vid.value, quality: 'auto' });
+        degraded = true;
+      }
       meta.value = result.meta;
       source.value = `在线播放 · ${result.meta.provider || result.meta.source || '官方源'} · ${result.meta.quality || ''}`;
       video.src = result.src;
       video.load();
       if (app.settings.autoplay) video.play().catch(() => {});
-      ui.toast('片源已就绪');
+      ui.toast(degraded ? '所选清晰度无片源，已自动切换为可用画质' : '片源已就绪');
     } catch (error) {
-      loadingText.value = `片源准备失败：${error.message}`;
-      ui.toast(error.message, true);
+      loading.value = false;
+      loadingText.value = '';
+      ui.toast(`片源加载失败：${error.message}`, true);
     }
   }
 
@@ -104,7 +118,7 @@ export const usePlayerStore = defineStore('player', () => {
     shown.value = [];
     danmakuCount.value = '';
     danmakuStatus.value = '正在加载官方弹幕…';
-    danmakuSeen = new Set();
+    danmakuCursor = 0;
     getDanmaku({ seriesId: seriesId.value, vid: vid.value })
       .then(data => {
         danmaku.value = (data.items || []).slice().sort((a, b) => a.time - b.time);
@@ -119,9 +133,13 @@ export const usePlayerStore = defineStore('player', () => {
 
   function spawnDanmaku(current) {
     if (!app.settings.danmaku || !danmaku.value.length) return;
-    for (const item of danmaku.value) {
-      if (Math.abs(item.time - current) > 0.45 || danmakuSeen.has(item)) continue;
-      danmakuSeen.add(item);
+    const list = danmaku.value;
+    // 游标只前进：跳过已经错过的时间窗口，避免每次全量遍历。
+    while (danmakuCursor < list.length && list[danmakuCursor].time < current - 0.45) danmakuCursor++;
+    // 单次最多补 12 条，避免拖动进度条后一次性刷屏。
+    let added = 0;
+    while (danmakuCursor < list.length && list[danmakuCursor].time <= current + 0.45 && added < 12) {
+      const item = list[danmakuCursor++];
       shown.value.push({
         id: ++danmakuSeq,
         text: item.text || '',
@@ -130,6 +148,7 @@ export const usePlayerStore = defineStore('player', () => {
         duration: `${8 + Math.random() * 4}s`,
       });
       if (shown.value.length > 40) shown.value.shift();
+      added++;
     }
   }
 
@@ -183,22 +202,32 @@ export const usePlayerStore = defineStore('player', () => {
     ui.toast('视频解码失败，本片源可能不被当前浏览器支持', true);
   }
 
+  // 节流写盘：播放中每 3 秒保存一次，不再用「每次 timeupdate 重置 3 秒定时器」。
+  function saveHistory(force = false) {
+    const video = videoRef.value;
+    if (!video || !Number.isFinite(video.duration) || video.duration <= 0) return;
+    const now = Date.now();
+    if (!force && now - lastHistorySaveAt < 3000) return;
+    const record = library.history.find(item => item.key === `${seriesId.value}:${vid.value}`);
+    if (!record) return;
+    lastHistorySaveAt = now;
+    record.position = video.currentTime;
+    record.duration = video.duration;
+    record.updatedAt = now;
+    saveJSON('hg_history', library.history);
+  }
+
+  function onVisibilityChange() {
+    if (document.visibilityState === 'hidden') saveHistory(true);
+  }
+
   function onTimeUpdate() {
     const video = videoRef.value;
     if (!video) return;
     playTime.value = fmtTime(video.currentTime);
     if (video.duration) seekValue.value = Math.round((video.currentTime / video.duration) * 100);
     spawnDanmaku(video.currentTime);
-    clearTimeout(historySaveTimer);
-    historySaveTimer = setTimeout(() => {
-      const record = library.history.find(item => item.key === `${seriesId.value}:${vid.value}`);
-      if (record) {
-        record.position = video.currentTime;
-        record.duration = video.duration || 0;
-        record.updatedAt = Date.now();
-        saveJSON('hg_history', library.history);
-      }
-    }, 3000);
+    saveHistory();
   }
 
   function onEnded() {
@@ -220,6 +249,60 @@ export const usePlayerStore = defineStore('player', () => {
     if (videoRef.value) videoRef.value.playbackRate = Number(event.target.value);
   }
 
+  function onVolume(event) {
+    const video = videoRef.value;
+    if (!video) return;
+    const value = Number(event.target.value) / 100;
+    video.volume = value;
+    video.muted = value === 0;
+  }
+
+  function toggleMute() {
+    const video = videoRef.value;
+    if (!video) return;
+    video.muted = !video.muted;
+    ui.toast(video.muted ? '已静音' : '已取消静音');
+  }
+
+  async function togglePictureInPicture() {
+    const video = videoRef.value;
+    if (!video || !document.pictureInPictureEnabled) {
+      ui.toast('当前浏览器不支持画中画', true);
+      return;
+    }
+    try {
+      if (document.pictureInPictureElement) await document.exitPictureInPicture();
+      else await video.requestPictureInPicture();
+    } catch (error) {
+      ui.toast(`画中画切换失败：${error.message}`, true);
+    }
+  }
+
+  // 播放页键盘快捷键；输入框内不拦截。
+  function onKeyDown(event) {
+    if (ui.view !== 'player' || event.metaKey || event.ctrlKey || event.altKey) return;
+    const tag = event.target?.tagName;
+    if (['INPUT', 'TEXTAREA', 'SELECT'].includes(tag) || event.target?.isContentEditable) return;
+    const video = videoRef.value;
+    if (!video) return;
+    if (event.key === ' ' || event.key === 'k') {
+      event.preventDefault();
+      togglePlay();
+    } else if (event.key === 'ArrowLeft') {
+      event.preventDefault();
+      video.currentTime = Math.max(0, video.currentTime - 5);
+    } else if (event.key === 'ArrowRight') {
+      event.preventDefault();
+      video.currentTime = Math.min(video.duration || 0, video.currentTime + 5);
+    } else if (event.key === 'f' || event.key === 'F') {
+      event.preventDefault();
+      toggleFullscreen();
+    } else if (event.key === 'm' || event.key === 'M') {
+      event.preventDefault();
+      toggleMute();
+    }
+  }
+
   function toggleAutoplay() {
     app.settings.autoplay = !app.settings.autoplay;
     app.saveSettings();
@@ -229,10 +312,7 @@ export const usePlayerStore = defineStore('player', () => {
   function toggleDanmaku() {
     app.settings.danmaku = !app.settings.danmaku;
     app.saveSettings();
-    if (!app.settings.danmaku) {
-      shown.value = [];
-      danmakuSeen = new Set();
-    }
+    if (!app.settings.danmaku) shown.value = [];
     ui.toast(app.settings.danmaku ? '弹幕已开启' : '弹幕已关闭');
   }
 
@@ -253,8 +333,20 @@ export const usePlayerStore = defineStore('player', () => {
     }
   }
 
+  function attachPageListeners() {
+    if (onPageHide || typeof window === 'undefined') return;
+    onPageHide = () => saveHistory(true);
+    window.addEventListener('pagehide', onPageHide);
+    document.addEventListener('visibilitychange', onVisibilityChange);
+  }
+
   function dispose() {
-    clearTimeout(historySaveTimer);
+    saveHistory(true);
+    if (onPageHide) {
+      window.removeEventListener('pagehide', onPageHide);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+      onPageHide = null;
+    }
   }
 
   return {
@@ -295,10 +387,15 @@ export const usePlayerStore = defineStore('player', () => {
     onEnded,
     onSeek,
     onSpeed,
+    onVolume,
+    toggleMute,
+    togglePictureInPicture,
+    onKeyDown,
     toggleAutoplay,
     toggleDanmaku,
     toggleFullscreen,
     downloadCurrentEpisode,
+    saveHistory,
     dispose,
   };
 });

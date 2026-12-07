@@ -14,6 +14,22 @@ export const useTasksStore = defineStore('tasks', () => {
   let mergeTimer = null;
 
   const activeTaskCount = computed(() => tasks.value.filter(task => ['queued', 'running'].includes(task.status)).length);
+  // 按剧集聚合已完成的下载 vid，供详情页/播放页/剧库标记「已下载」。
+  const downloadedBySeries = computed(() => {
+    const map = new Map();
+    for (const task of tasks.value) {
+      if (task.type !== 'download' || task.status !== 'completed' || !task.seriesId || !task.vid) continue;
+      if (!map.has(String(task.seriesId))) map.set(String(task.seriesId), new Set());
+      map.get(String(task.seriesId)).add(String(task.vid));
+    }
+    return map;
+  });
+  function downloadedVids(seriesId) {
+    return downloadedBySeries.value.get(String(seriesId)) || null;
+  }
+  function downloadedCount(seriesId) {
+    return downloadedBySeries.value.get(String(seriesId))?.size || 0;
+  }
   const statusCounts = computed(() => {
     const counts = { queued: 0, running: 0, completed: 0, failed: 0 };
     for (const task of tasks.value) {
@@ -227,6 +243,9 @@ export const useTasksStore = defineStore('tasks', () => {
     mergeSelected,
     queuePaused,
     activeTaskCount,
+    downloadedBySeries,
+    downloadedVids,
+    downloadedCount,
     statusCounts,
     concurrency,
     filteredTasks,

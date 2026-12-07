@@ -18,7 +18,7 @@
         <button type="button" class="drama-card" @click="playLibraryItem(item, library.libraryTab)">
           <Poster :item="item" />
           <span class="drama-card-title">{{ item.series_title || item.title }}</span>
-          <span class="drama-card-sub">{{ library.libraryTab === 'history' ? `看到第 ${item.index} 集 · ${item.progress}%` : `${item.total || 0} 集` }}</span>
+          <span class="drama-card-sub">{{ library.libraryTab === 'history' ? `看到第 ${item.index} 集 · ${item.progress}%` : `${item.total || 0} 集` }}<span v-if="tasks.downloadedCount(item.series_id)" class="downloaded-badge">已下载 {{ tasks.downloadedCount(item.series_id) }} 集</span></span>
           <el-progress v-if="item.progress" :percentage="item.progress" :show-text="false" :stroke-width="5" />
         </button>
       </div>
@@ -33,11 +33,13 @@ import { navigate } from '@composables/useNavigation';
 import { useAppStore } from '@stores/app';
 import { useLibraryStore } from '@stores/library';
 import { usePlayerStore } from '@stores/player';
+import { useTasksStore } from '@stores/tasks';
 import { useUiStore } from '@stores/ui';
 
 const app = useAppStore();
 const library = useLibraryStore();
 const player = usePlayerStore();
+const tasks = useTasksStore();
 const ui = useUiStore();
 
 function playLibraryItem(item, type) {
